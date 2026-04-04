@@ -56,50 +56,31 @@ public class Timetable {
         return daySchedule.get(timeOfDay);
     }
 
-    public TreeMap<Coach, Integer> getCountByCoaches(){
-        // На вход - недельное расписание тренировок. На выход отсортированная по убыванию TreeMap'а (Тренер - количество тренировок)
-        // В Coach не влезаем, на сложность метода не смотрим. Можно прям на месте рассматривать недельное расписание
-        // И заполнять TreeMap, автоматом сортируя по значению.
-        // Берем ArrayList, обходим все тренки, закидываем тренеров в ArrayList. Потом суммируем количества каждого.
+    public List<CoachCountSession> getCountByCoaches() { // +пробел для CheckStyle
 
-        ArrayList<Coach> coachStack = new ArrayList<>();
+        Map<Coach, CoachCountSession> coachMap = new HashMap<>();
         for (TreeMap<TimeOfDay, List<TrainingSession>> timeSlots : timetable.values()) {
             for (List<TrainingSession> sessions : timeSlots.values()) {
                 for (TrainingSession session : sessions) {
-                    // Просто тренеров добавляем в список
-                    coachStack.add(session.getCoach());
+
+                    Coach coach = session.getCoach();
+
+                    // Если тренер уже есть в coachMap — увеличиваем счётчик
+                    if (coachMap.containsKey(coach)) {
+                        coachMap.get(coach).incrementCountSession();
+                    } else {
+                        // Если тренера нет — создаём новый объект с countSession = 1
+                        coachMap.put(coach, new CoachCountSession(coach, 1));
+                    }
                 }
             }
         }
 
-        // Подсчитаем сумму каждого Coach
-        Map<Coach, Integer> frequencyMap = new HashMap<>();
-        for (Coach item : coachStack) {
-            frequencyMap.put(item, frequencyMap.getOrDefault(item, 0) + 1);
-        }
+        List<CoachCountSession> coachCountSortedList = new ArrayList<>(coachMap.values());
 
-        // TreeMap отсортированная по убыванию
-        TreeMap<Coach, Integer> sortedCountByCoaches = new TreeMap<>(
-                (key1, key2) -> {
-                    int freq1 = frequencyMap.get(key1);
-                    int freq2 = frequencyMap.get(key2);
+        // Сортируем по убыванию countSession
+        Collections.sort(coachCountSortedList);
 
-                    // Сортировка по убыванию
-                    // По ФИО они всегда уникальны, сортировать не придется -> UPD. Кладет Тест 8. придется добавить проверку
-
-                    int freqComparison = Integer.compare(freq2, freq1);
-                    if (freqComparison != 0) {
-                        return freqComparison;
-                    }
-                    // Если частоты равны, используем строковое представление для различения тренеров
-                    // Это гарантирует, что равные по частоте тренеры не будут считаться одним ключом
-                    String coach1Str = key1.toString();
-                    String coach2Str = key2.toString();
-                    return coach1Str.compareTo(coach2Str);
-                }
-        );
-
-        sortedCountByCoaches.putAll(frequencyMap);
-        return sortedCountByCoaches;
+        return coachCountSortedList;
     }
 }

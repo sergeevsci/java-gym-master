@@ -1,8 +1,7 @@
 package ru.yandex.practicum.gym;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.*;
 
@@ -221,35 +220,39 @@ public class TimetableTest {
         timetable.addNewTrainingSession(new TrainingSession(
                 groupAcrobaticIntern, semenov, DayOfWeek.SUNDAY, new TimeOfDay(10, 0)));
 
-        TreeMap<Coach, Integer> countCoaches = timetable.getCountByCoaches();
+        List<CoachCountSession> countCoaches = timetable.getCountByCoaches();
 
         // Базовые проверки
-        assertNotNull(countCoaches);
-        assertEquals(2, countCoaches.size()); // 2 записи (2 тренера)
+        assertNotNull(countCoaches, "Результат не должен быть null");
+        assertEquals(2, countCoaches.size(), "Должно быть 2 тренера в результате");
 
-        // Проверка точных значений для каждого тренера
-        assertTrue(countCoaches.containsKey(izmailov));
-        assertTrue(countCoaches.containsKey(semenov));
+        // Находим объекты CoachCountSession для каждого тренера
+        CoachCountSession izmailovSession = null;
+        CoachCountSession semenovSession = null;
 
-        assertEquals(3, countCoaches.get(izmailov),
+        for (CoachCountSession session : countCoaches) {
+            if (session.getCoach().equals(izmailov)) {
+                izmailovSession = session;
+            } else if (session.getCoach().equals(semenov)) {
+                semenovSession = session;
+            }
+        }
+
+        // Проверки для Измайлова
+        assertNotNull(izmailovSession, "Тренер Измайлов должен присутствовать в результате");
+        assertEquals(3, izmailovSession.getCountSession(),
                 "Тренер Измайлов должен вести 3 тренировки");
-        assertEquals(2, countCoaches.get(semenov),
+
+        // Проверки для Семёнова
+        assertNotNull(semenovSession, "Тренер Семёнов должен присутствовать в результате");
+        assertEquals(2, semenovSession.getCountSession(),
                 "Тренер Семёнов должен вести 2 тренировки");
 
         // Проверка сортировки по убыванию количества тренировок
-        List<Coach> coachesInOrder = new ArrayList<>(countCoaches.keySet());
-
-        // Первый в списке — тренер с наибольшим количеством тренировок
-        assertEquals(izmailov, coachesInOrder.get(0),
-                "Первым в отсортированной карте должен быть Измайлов (3 тренировки)");
-
-        // Второй — с меньшим количеством
-        assertEquals(semenov, coachesInOrder.get(1),
-                "Вторым в отсортированной карте должен быть Семёнов (2 тренировки)");
-
-        // Дополнительная проверка: убедиться, что нет других тренеров
-        assertEquals(2, coachesInOrder.size(),
-                "В карте должны быть только 2 тренера");
+        assertEquals(izmailovSession, countCoaches.get(0),
+                "Первым в отсортированном списке должен быть Измайлов (3 тренировки)");
+        assertEquals(semenovSession, countCoaches.get(1),
+                "Вторым в отсортированном списке должен быть Семёнов (2 тренировки)");
     }
 
     // ТЕСТ 8. Несколько тренеров с разным количеством тренировок
@@ -281,72 +284,80 @@ public class TimetableTest {
         timetable.addNewTrainingSession(new TrainingSession(
                 groupStrengthProfi, sergeev, DayOfWeek.MONDAY, new TimeOfDay(10, 0)));
 
-        TreeMap<Coach, Integer> countCoaches = timetable.getCountByCoaches();
+        List<CoachCountSession> countCoaches = timetable.getCountByCoaches();
 
         // Базовые проверки
-        assertNotNull(countCoaches);
-        // Для этого добавлена проверка фамилии
+        assertNotNull(countCoaches, "Результат не должен быть null");
         assertEquals(4, countCoaches.size(), "Должно быть 4 уникальных тренера");
 
-        // Проверка точных значений для каждого тренера
-        assertTrue(countCoaches.containsKey(izmailov), "Карта должна содержать тренера Измайлова");
-        assertTrue(countCoaches.containsKey(semenov), "Карта должна содержать тренера Семёнова");
-        assertTrue(countCoaches.containsKey(terzi), "Карта должна содержать тренера Терзи");
-        assertTrue(countCoaches.containsKey(sergeev), "Карта должна содержать тренера Сергеева");
+        // Находим объекты CoachCountSession для каждого тренера
+        CoachCountSession izmailovSession = null;
+        CoachCountSession semenovSession = null;
+        CoachCountSession terziSession = null;
+        CoachCountSession sergeevSession = null;
 
-        assertEquals(1, countCoaches.get(izmailov),
+        for (CoachCountSession session : countCoaches) {
+            if (session.getCoach().equals(izmailov)) {
+                izmailovSession = session;
+            } else if (session.getCoach().equals(semenov)) {
+                semenovSession = session;
+            } else if (session.getCoach().equals(terzi)) {
+                terziSession = session;
+            } else if (session.getCoach().equals(sergeev)) {
+                sergeevSession = session;
+            }
+        }
+
+        // Проверки для каждого тренера
+        assertNotNull(izmailovSession, "Тренер Измайлов должен присутствовать в результате");
+        assertEquals(1, izmailovSession.getCountSession(),
                 "Тренер Измайлов должен вести 1 тренировку");
-        assertEquals(1, countCoaches.get(semenov),
+
+        assertNotNull(semenovSession, "Тренер Семёнов должен присутствовать в результате");
+        assertEquals(1, semenovSession.getCountSession(),
                 "Тренер Семёнов должен вести 1 тренировку");
-        assertEquals(2, countCoaches.get(terzi),
+
+        assertNotNull(terziSession, "Тренер Терзи должен присутствовать в результате");
+        assertEquals(2, terziSession.getCountSession(),
                 "Тренер Терзи должен вести 2 тренировки");
-        assertEquals(3, countCoaches.get(sergeev),
+
+        assertNotNull(sergeevSession, "Тренер Сергеев должен присутствовать в результате");
+        assertEquals(3, sergeevSession.getCountSession(),
                 "Тренер Сергеев должен вести 3 тренировки");
 
         // Проверка сортировки по убыванию количества тренировок
-        List<Coach> coachesInOrder = new ArrayList<>(countCoaches.keySet());
+        assertEquals(sergeevSession, countCoaches.get(0),
+                "Первым в отсортированном списке должен быть Сергеев (3 тренировки)");
+        assertEquals(terziSession, countCoaches.get(1),
+                "Вторым в отсортированном списке должен быть Терзи (2 тренировки)");
 
-        // Первый в списке — тренер с наибольшим количеством тренировок (Сергеев: 3)
-        assertEquals(sergeev, coachesInOrder.get(0),
-                "Первым в отсортированной карте должен быть Сергеев (3 тренировки)");
+        // Для последних двух тренеров (с одинаковым количеством тренировок) проверяем, что они присутствуют
+        Set<Coach> lastTwoCoaches = new HashSet<>();
+        lastTwoCoaches.add(countCoaches.get(2).getCoach());
+        lastTwoCoaches.add(countCoaches.get(3).getCoach());
 
-        // Второй — Терзи (2 тренировки)
-        assertEquals(terzi, coachesInOrder.get(1),
-                "Вторым в отсортированной карте должен быть Терзи (2 тренировки)");
-
-        // Третий и четвёртый — Измайлов и Семёнов (по 1 тренировке)
-        // При равной частоте порядок определяется компаратором ключей TreeMap
-        Set<Coach> lastTwo = new HashSet<>(coachesInOrder.subList(2, 4));
-        assertTrue(lastTwo.contains(izmailov),
+        assertTrue(lastTwoCoaches.contains(izmailov),
                 "Измайлов должен быть среди тренеров с 1 тренировкой");
-        assertTrue(lastTwo.contains(semenov),
+        assertTrue(lastTwoCoaches.contains(semenov),
                 "Семёнов должен быть среди тренеров с 1 тренировкой");
-
-        // Дополнительная проверка: убедиться, что нет других тренеров
-        assertEquals(4, coachesInOrder.size(),
-                "В карте должны быть только 4 тренера");
     }
 
     // ТЕСТ 9. Крайние случаи: пустое расписание
     @Test
-    void testGetCountByCoaches_EmptyTimetableReturnsEmptyMap() {
+    void testGetCountByCoaches_EmptyTimetableReturnsEmptyList() {
         // Пустое расписание
         Timetable timetable = new Timetable();
 
         // Вызываем метод для получения статистики по тренерам
-        TreeMap<Coach, Integer> countCoaches = timetable.getCountByCoaches();
+        List<CoachCountSession> countCoaches = timetable.getCountByCoaches();
 
         // Базовые проверки
         assertNotNull(countCoaches, "Результат не должен быть null");
-        assertEquals(0, countCoaches.size(), "Размер TreeMap должен быть 0 для пустого расписания");
+        assertEquals(0, countCoaches.size(), "Размер List должен быть 0 для пустого расписания");
+        assertTrue(countCoaches.isEmpty(), "List должна быть пустой");
 
-        // Карта действительно пуста
-        assertTrue(countCoaches.isEmpty(), "TreeMap должна быть пустой");
-
-        // Проверка, что нет никаких тренеров
-        assertEquals(0, countCoaches.keySet().size(), "Множество ключей должно быть пустым");
-
-        // Проверка, что нет никаких значений (количеств тренировок)
-        assertEquals(0, countCoaches.values().size(), "Множество значений должно быть пустым");
+        // Дополнительная проверка: убедимся, что нет никаких элементов в списке
+        assertTrue(countCoaches.isEmpty(),
+                "В списке не должно быть ни одного элемента");
     }
 }
