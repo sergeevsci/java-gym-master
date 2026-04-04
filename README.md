@@ -1,2 +1,3 @@
 # java-gym-master
-Repository for homework project.
+Как жаль, что в Community-версии IDEA нет модуля на редактирование readme. Ну, разок не поленюсь зайти в subl.
+**Привет, Сергей !**
